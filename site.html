@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>❤️ Sevgilim - Arka Plan Fotoğraflı</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #3d2c2a;
+            min-height: 300vh; /* bolca kaydırma alanı */
+            padding: 2rem 1.5rem 6rem 1.5rem;
+            position: relative;
+            background: #fdf6f0;
+            transition: background 0.3s ease;
+        }
+
+        /* ----- ARKA PLAN FOTOĞRAFLARI (sabit) ----- */
+        .bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-container img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            filter: brightness(0.7) saturate(0.9);
+        }
+
+        .bg-container img.active {
+            opacity: 1;
+        }
+
+        /* içerik katmanı (önde) */
+        .content {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            background: rgba(255, 248, 245, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 2rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+        }
+
+        .header h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.2rem;
+            color: #c44b6c;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 12px rgba(196, 75, 108, 0.15);
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            color: #7a5a5a;
+            margin-top: 0.3rem;
+        }
+
+        .header .subtitle strong {
+            font-weight: 600;
+            color: #c44b6c;
+        }
+
+        .header .heart-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 0.8rem auto 0;
+            max-width: 320px;
+        }
+
+        .header .heart-divider .line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #e8b4b4, transparent);
+        }
+
+        .header .heart-divider i {
+            color: #c44b6c;
+            font-size: 1.2rem;
+        }
+
+        /* GALERİ (küçük önizleme olarak, ama asıl arka planda) */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.2rem;
+            max-width: 1000px;
+            margin: 0 auto 3rem;
+        }
+
+        .gallery-item {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 16px 40px rgba(196, 75, 108, 0.12);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.03);
+        }
+
+        @media (min-width: 700px) {
+            .gallery-item:nth-child(2) { grid-row: span 2; }
+            .gallery-item:nth-child(5) { grid-row: span 2; }
+            .gallery-item:nth-child(7) { grid-row: span 2; }
+        }
+
+        /* Sayaç */
+        .counter-section {
+            text-align: center;
+            margin: 4rem 0 3rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        .counter-section h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: #c44b6c;
+            margin-bottom: 0.5rem;
+        }
+
+        .counter-section .time-display {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #3d2c2a;
+            letter-spacing: 1px;
+        }
+
+        .counter-section .time-display span {
+            background: #c44b6c;
+            color: #fff;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 1.4rem;
+            margin: 0 0.2rem;
+        }
+
+        /* Bulmaca */
+        .puzzle-section {
+            text-align: center;
+            margin: 3rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        .puzzle-section h3 {
+            font-size: 1.4rem;
+            color: #3d2c2a;
+            margin-bottom: 0.5rem;
+        }
+
+        .puzzle-section input {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid #e8b4b4;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            width: 120px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .puzzle-section input:focus {
+            border-color: #c44b6c;
+        }
+
+        .puzzle-section button {
+            padding: 0.6rem 1.8rem;
+            background: #c44b6c;
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            margin-left: 0.5rem;
+        }
+
+        .puzzle-section button:hover {
+            background: #a83e5a;
+            transform: scale(1.02);
+        }
+
+        .puzzle-result {
+            margin-top: 1rem;
+            font-weight: 600;
+            min-height: 2rem;
+        }
+
+        /* ----- MODAL (şifresiz – kalp) ----- */
+        .modal-overlay-msg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 20, 20, 0.55);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            padding: 1.5rem;
+        }
+
+        .modal-overlay-msg.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box-msg {
+            background: #fffcf9;
+            max-width: 540px;
+            width: 100%;
+            border-radius: 40px;
+            padding: 2.8rem 2.5rem 2.5rem;
+            position: relative;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.25);
+            transform: scale(0.92) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .modal-overlay-msg.active .modal-box-msg {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .modal-close-msg {
+            position: absolute;
+            top: 1rem;
+            right: 1.4rem;
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: #b08888;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.2s;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+        }
+
+        .modal-close-msg:hover {
+            color: #c44b6c;
+            transform: rotate(90deg);
+        }
+
+        .modal-content-msg {
+            text-align: center;
+        }
+
+        .modal-content-msg .big-heart {
+            font-size: 3.2rem;
+            color: #c44b6c;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+            animation: pulse-heart 1.8s ease-in-out infinite;
+        }
+
+        @keyframes pulse-heart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .modal-content-msg h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.6rem;
+            color: #3d2c2a;
+            margin: 0.2rem 0 0.8rem;
+            font-weight: 400;
+        }
+
+        .modal-content-msg .message {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #4f3a38;
+            font-weight: 300;
+            padding: 0 0.2rem;
+        }
+
+        .modal-content-msg .message strong {
+            font-weight: 600;
+            color: #c44b6c;
+        }
+
+        .modal-content-msg .signature {
+            margin-top: 1.8rem;
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.8rem;
+            color: #c44b6c;
+            opacity: 0.8;
+        }
+
+        .modal-content-msg .mini-hearts {
+            margin-top: 1.2rem;
+            font-size: 1.4rem;
+            letter-spacing: 8px;
+            color: #e8b4b4;
+        }
+
+        /* ----- MODAL (şifreli) ----- */
+        .modal-overlay-pw {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 20, 20, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 2100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            padding: 1.5rem;
+        }
+
+        .modal-overlay-pw.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box-pw {
+            background: #fffcf9;
+            max-width: 420px;
+            width: 100%;
+            border-radius: 40px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.25);
+            transform: scale(0.92) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .modal-overlay-pw.active .modal-box-pw {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .modal-box-pw h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem;
+            color: #c44b6c;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-box-pw p {
+            font-size: 1rem;
+            color: #4f3a38;
+            margin-bottom: 1.2rem;
+        }
+
+        .modal-box-pw input {
+            padding: 0.6rem 1rem;
+            border: 2px solid #e8b4b4;
+            border-radius: 40px;
+            font-size: 1rem;
+            width: 80%;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .modal-box-pw input:focus {
+            border-color: #c44b6c;
+        }
+
+        .modal-box-pw .modal-actions {
+            margin-top: 1.2rem;
+            display: flex;
+            gap: 0.8rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-box-pw .modal-actions button {
+            padding: 0.5rem 1.8rem;
+            border: none;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .modal-box-pw .modal-actions .btn-confirm {
+            background: #c44b6c;
+            color: #fff;
+        }
+
+        .modal-box-pw .modal-actions .btn-confirm:hover {
+            background: #a83e5a;
+        }
+
+        .modal-box-pw .modal-actions .btn-cancel {
+            background: #e0d6d6;
+            color: #3d2c2a;
+        }
+
+        .modal-box-pw .modal-actions .btn-cancel:hover {
+            background: #d0c4c4;
+        }
+
+        .modal-error-pw {
+            color: #d9534f;
+            font-size: 0.9rem;
+            margin-top: 0.8rem;
+            min-height: 1.5rem;
+        }
+
+        /* FLOATING BUTON */
+        .floating-btn {
+            position: fixed;
+            bottom: 2.2rem;
+            right: 2.2rem;
+            z-index: 999;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #c44b6c, #e884a0);
+            border: none;
+            box-shadow: 0 10px 30px rgba(196, 75, 108, 0.45);
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 2rem;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.08) rotate(4deg);
+            box-shadow: 0 16px 44px rgba(196, 75, 108, 0.55);
+        }
+
+        .floating-btn .tooltip {
+            position: absolute;
+            bottom: 82px;
+            right: 0;
+            background: rgba(61, 44, 42, 0.85);
+            color: #fff;
+            padding: 0.45rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+
+        .floating-btn:hover .tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2.4rem; }
+            .gallery { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.9rem; }
+            .floating-btn { width: 60px; height: 60px; bottom: 1.5rem; right: 1.5rem; font-size: 1.6rem; }
+            .counter-section .time-display { font-size: 1.4rem; }
+            .modal-box-msg { padding: 2rem 1.6rem 1.8rem; }
+            .modal-box-pw { padding: 2rem 1.5rem; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fdf6f0; }
+        ::-webkit-scrollbar-thumb { background: #e8b4b4; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c44b6c; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ARKA PLAN FOTOĞRAFLARI (sabit) ===== -->
+    <div class="bg-container" id="bgContainer">
+        <!-- fotoğrafları buraya ekle, istediğin kadar -->
+        <img src="https://picsum.photos/seed/101/1920/1080" alt="Arkaplan 1" class="active" data-index="0" />
+        <img src="https://picsum.photos/seed/102/1920/1080" alt="Arkaplan 2" data-index="1" />
+        <img src="https://picsum.photos/seed/103/1920/1080" alt="Arkaplan 3" data-index="2" />
+        <img src="https://picsum.photos/seed/104/1920/1080" alt="Arkaplan 4" data-index="3" />
+        <img src="https://picsum.photos/seed/105/1920/1080" alt="Arkaplan 5" data-index="4" />
+    </div>
+
+    <!-- ===== İÇERİK KATMANI ===== -->
+    <div class="content">
+
+        <!-- HEADER -->
+        <header class="header">
+            <h1>Sevgilim</h1>
+            <p class="subtitle">
+                Canım Sevgilim <strong>tek favori feministim</strong>
+            </p>
+            <div class="heart-divider">
+                <span class="line"></span>
+                <i class="fas fa-heart"></i>
+                <span class="line"></span>
+            </div>
+            <p style="font-size:0.8rem; color:#b08888; margin-top:0.7rem; opacity:0.7;">
+                <i class="fas fa-heart"></i> kalbe tıkla, sürpriz
+            </p>
+        </header>
+
+        <!-- GALERİ (küçük önizleme – tıklanabilir) -->
+        <section class="gallery" id="photoGallery">
+            <div class="gallery-item"><img src="https://picsum.photos/seed/1/400/500" alt="Fotoğraf 1" /></div>
+            <!-- 2. fotoğraf -> yönlendirme -->
+            <div class="gallery-item" id="redirectLink"><img src="https://picsum.photos/seed/2/400/700" alt="Fotoğraf 2 (link)" /></div>
+            <!-- 3. fotoğraf -> şifreli pop-up -->
+            <div class="gallery-item" id="passwordTrigger"><img src="https://picsum.photos/seed/3/400/450" alt="Fotoğraf 3 (şifreli)" /></div>
+            <div class="gallery-item"><img src="https://picsum.photos/seed/4/400/480" alt="Fotoğraf 4" /></div>
+            <div class="gallery-item"><img src="https://picsum.photos/seed/5/400/650" alt="Fotoğraf 5" /></div>
+            <div class="gallery-item"><img src="https://picsum.photos/seed/6/400/420" alt="Fotoğraf 6" /></div>
+            <div class="gallery-item"><img src="https://picsum.photos/seed/7/400/580" alt="Fotoğraf 7" /></div>
+            <div class="gallery-item"><img src="https://picsum.photos/seed/8/400/460" alt="Fotoğraf 8" /></div>
+        </section>
+
+        <!-- SÜRE SAYACI -->
+        <section class="counter-section">
+            <h2>💕 Seninle geçen zaman</h2>
+            <div class="time-display" id="timeDisplay">
+                <span id="days">0</span> gün
+                <span id="hours">0</span> saat
+                <span id="minutes">0</span> dakika
+            </div>
+        </section>
+
+        <!-- BULMACA -->
+        <section class="puzzle-section">
+            <h3>🧩 Küçük bir bulmaca</h3>
+            <p style="color:#4f3a38; font-size:1.1rem;">5 + 3 = ?</p>
+            <input type="number" id="puzzleInput" placeholder="Cevap" />
+            <button id="puzzleCheck">Kontrol et</button>
+            <div class="puzzle-result" id="puzzleResult"></div>
+        </section>
+
+    </div>
+
+    <!-- ===== FLOATING BUTON (kalp) ===== -->
+    <button class="floating-btn" id="surpriseBtn">
+        <i class="fas fa-heart"></i>
+        <span class="tooltip">Sana bir şey var ❤️</span>
+    </button>
+
+    <!-- ===== MODAL – ŞİFRESİZ MESAJ (kalp) ===== -->
+    <div class="modal-overlay-msg" id="msgModal">
+        <div class="modal-box-msg">
+            <button class="modal-close-msg" id="msgModalClose"><i class="fas fa-times"></i></button>
+            <div class="modal-content-msg">
+                <div class="big-heart"><i class="fas fa-heart"></i></div>
+                <h2>Sevgilim</h2>
+                <div class="message">
+                    <p>
+                        Canım Sevgilim tek favori feministim.<br><br>
+                        Bu siteyi <strong>bolca easter egg ile doldurdum</strong> bazılarını buldukça devamı gelecek. Çünkü seninle geçen her saniye, hayatımın en değerli hediyesi.<br><br>
+                        Yazımı okuyamazsan diye sana yazdığım mektubun bir kopyası da burada. ❤️
+                    </p>
+                </div>
+                <div class="signature">Sonsuz aşkınla,</div>
+                <div class="mini-hearts"><i class="fas fa-heart"></i><i class="fas fa-heart"></i><i class="fas fa-heart"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL – ŞİFRELİ (3. fotoğraf) ===== -->
+    <div class="modal-overlay-pw" id="pwModal">
+        <div class="modal-box-pw">
+            <h2>🔐 Şifre gerekiyor</h2>
+            <p>Bu sürprizi görmek için şifreyi girin.</p>
+            <input type="password" id="passwordInput" placeholder="Şifre" />
+            <div class="modal-actions">
+                <button class="btn-confirm" id="passwordConfirm">Onayla</button>
+                <button class="btn-cancel" id="passwordCancel">Vazgeç</button>
+            </div>
+            <div class="modal-error-pw" id="passwordError"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ---------- ARKA PLAN FOTOĞRAF DEĞİŞİMİ (scroll) ----------
+            const bgImages = document.querySelectorAll('.bg-container img');
+            const totalImages = bgImages.length;
+
+            function updateBackground() {
+                const scrollY = window.scrollY;
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = Math.min(scrollY / maxScroll, 1);
+                // 0 ile 1 arası, kaçıncı fotoğrafa denk geldiğini hesapla
+                const index = Math.floor(progress * (totalImages - 1));
+                // Aktif olanı değiştir
+                bgImages.forEach((img, i) => {
+                    if (i === index) {
+                        img.classList.add('active');
+                    } else {
+                        img.classList.remove('active');
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', updateBackground);
+            window.addEventListener('resize', updateBackground);
+            updateBackground(); // ilk yüklemede çalıştır
+
+            // ---------- 1) YÖNLENDİRME (2. fotoğraf) ----------
+            document.getElementById('redirectLink').addEventListener('click', function() {
+                window.location.href = 'https://example.com'; // değiştir!
+            });
+
+            // ---------- 2) ŞİFRESİZ MESAJ (kalp butonu) ----------
+            const msgModal = document.getElementById('msgModal');
+            const msgClose = document.getElementById('msgModalClose');
+            const surpriseBtn = document.getElementById('surpriseBtn');
+
+            function openMsgModal() {
+                msgModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                fireConfetti();
+            }
+
+            function closeMsgModal() {
+                msgModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            surpriseBtn.addEventListener('click', openMsgModal);
+            msgClose.addEventListener('click', closeMsgModal);
+            msgModal.addEventListener('click', function(e) {
+                if (e.target === msgModal) closeMsgModal();
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && msgModal.classList.contains('active')) closeMsgModal();
+            });
+
+            // ---------- 3) ŞİFRELİ POP-UP (3. fotoğraf) ----------
+            const SIFRE = 'sifre123'; // değiştir!
+
+            const pwModal = document.getElementById('pwModal');
+            const pwInput = document.getElementById('passwordInput');
+            const pwError = document.getElementById('passwordError');
+            const pwConfirm = document.getElementById('passwordConfirm');
+            const pwCancel = document.getElementById('passwordCancel');
+            const pwTrigger = document.getElementById('passwordTrigger');
+
+            function openPwModal() {
+                pwModal.classList.add('active');
+                pwInput.value = '';
+                pwError.textContent = '';
+                pwInput.focus();
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closePwModal() {
+                pwModal.classList.remove('active');
+                document.body.style.overflow = '';
+                pwError.textContent = '';
+            }
+
+            function checkPw() {
+                const girilen = pwInput.value.trim();
+                if (girilen === SIFRE) {
+                    closePwModal();
+                    fireConfetti();
+                    alert('🎉 Tebrikler! Şifre doğru. Bu özel sürpriz tam sana göre: Seni çok seviyorum! ❤️');
+                } else {
+                    pwError.textContent = '❌ Yanlış şifre, tekrar dene.';
+                    pwInput.value = '';
+                    pwInput.focus();
+                }
+            }
+
+            pwTrigger.addEventListener('click', openPwModal);
+            pwConfirm.addEventListener('click', checkPw);
+            pwCancel.addEventListener('click', closePwModal);
+            pwInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') checkPw();
+            });
+            pwModal.addEventListener('click', function(e) {
+                if (e.target === pwModal) closePwModal();
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && pwModal.classList.contains('active')) closePwModal();
+            });
+
+            // ---------- 4) SÜRE SAYACI ----------
+            const BASLANGIC_TARIHI = new Date('2026-01-01T00:00:00'); // değiştir!
+
+            function updateCounter() {
+                const now = new Date();
+                let diff = (now - BASLANGIC_TARIHI) / 1000;
+                if (diff < 0) {
+                    document.getElementById('days').textContent = '0';
+                    document.getElementById('hours').textContent = '0';
+                    document.getElementById('minutes').textContent = '0';
+                    return;
+                }
+                const days = Math.floor(diff / 86400);
+                diff -= days * 86400;
+                const hours = Math.floor(diff / 3600);
+                diff -= hours * 3600;
+                const minutes = Math.floor(diff / 60);
+                document.getElementById('days').textContent = days;
+                document.getElementById('hours').textContent = hours;
+                document.getElementById('minutes').textContent = minutes;
+            }
+            updateCounter();
+            setInterval(updateCounter, 60000);
+
+            // ---------- 5) BULMACA ----------
+            const puzzleInput = document.getElementById('puzzleInput');
+            const puzzleCheck = document.getElementById('puzzleCheck');
+            const puzzleResult = document.getElementById('puzzleResult');
+
+            puzzleCheck.addEventListener('click', function() {
+                const cevap = parseInt(puzzleInput.value.trim());
+                if (isNaN(cevap)) {
+                    puzzleResult.innerHTML = '⚠️ Lütfen bir sayı girin.';
+                    puzzleResult.style.color = '#d9534f';
+                    return;
+                }
+                if (cevap === 8) {
+                    puzzleResult.innerHTML = '🎉 Harika! Doğru cevap! Sen çok zekisin. ❤️';
+                    puzzleResult.style.color = '#28a745';
+                    fireConfetti();
+                } else {
+                    puzzleResult.innerHTML = '❌ Yanlış, tekrar dene.';
+                    puzzleResult.style.color = '#d9534f';
+                }
+                puzzleInput.value = '';
+            });
+            puzzleInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') puzzleCheck.click();
+            });
+
+            // ---------- 6) KONFETİ ----------
+            function fireConfetti() {
+                confetti({
+                    particleCount: 40,
+                    spread: 70,
+                    origin: { y: 0.6, x: 0.3 },
+                    shapes: ['emoji'],
+                    shapeOptions: {
+                        emoji: { value: ['🎉', '❤️', '⭐', '🌸', '🎊', '💖', '✨'] }
+                    }
+                });
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 40,
+                        spread: 70,
+                        origin: { y: 0.6, x: 0.7 },
+                        shapes: ['emoji'],
+                        shapeOptions: {
+                            emoji: { value: ['🎉', '❤️', '⭐', '🌸', '🎊', '💖', '✨'] }
+                        }
+                    });
+                }, 150);
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 50,
+                        spread: 90,
+                        origin: { y: 0.5, x: 0.5 },
+                        shapes: ['emoji'],
+                        shapeOptions: {
+                            emoji: { value: ['🎉', '❤️', '⭐', '🌸', '🎊', '💖', '✨'] }
+                        }
+                    });
+                }, 300);
+                setTimeout(() => {
+                    document.querySelectorAll('canvas').forEach(canvas => {
+                        canvas.style.zIndex = '2200';
+                        canvas.style.position = 'fixed';
+                        canvas.style.pointerEvents = 'none';
+                    });
+                }, 50);
+            }
+
+            // ---------- 7) BUTON ANİMASYONU ----------
+            window.addEventListener('load', function() {
+                surpriseBtn.style.animation = 'bounce-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                setTimeout(() => { surpriseBtn.style.animation = ''; }, 800);
+            });
+
+            const styleSheet = document.createElement('style');
+            styleSheet.textContent = `
+                        @keyframes bounce-in {
+                            0%   { transform: scale(0.2) rotate(-10deg); opacity: 0; }
+                            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+                        }
+                    `;
+            document.head.appendChild(styleSheet);
+
+        })();
+    </script>
+
+</body>
+</html>
